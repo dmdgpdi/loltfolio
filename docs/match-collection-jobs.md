@@ -159,7 +159,26 @@ Domain은 상태 전이·시도 한도·선택 목록·종료 결과 불변식�
 - 상태 Query의 성공은 해당 완료 표본이 커밋됐다는 의미다. 분석 GET은 기존처럼 최신 완료 표본을 계산한다. 더 나중의 작업이 이미 완료됐다면 더 최신 결과가 나올 수 있으며 작업별 분석 스냅샷은 제공하지 않는다.
 - 분석 실패는 수집 작업 상태를 되돌리지 않는다. 프론트가 분석 Query만 재시도한다.
 
-## HTTP 계약 제안
+## Riot ID 검색 API
+
+화면은 `GET /api/players/lookup?name=…&tagLine=…`으로 Riot ID를 조회한다. 각 쿼리 값은 URL에 맞게 인코딩한다. 검색 성공 시 받은 `puuid`를 이후 분석 조회 또는 수집 접수에 사용한다.
+
+| HTTP | 응답 |
+| --- | --- |
+| 200 | `{ puuid, riotId: { name, tagLine } }`. 계정 조회 결과의 Riot ID를 반환한다. |
+| 400 | `INVALID_RIOT_ID`. 이름 또는 태그가 누락·중복됐거나 공백뿐이다. |
+| 404 | `PLAYER_NOT_FOUND`. 해당 Riot ID의 계정을 찾지 못했다. |
+| 429 | `PLAYER_LOOKUP_RATE_LIMITED`. Riot이 초 단위 정수 또는 표준 HTTP 날짜로 `Retry-After`를 제공하면 응답 헤더에 전달한다. |
+| 503 | `PLAYER_LOOKUP_FAILED`. Riot 연결·인증·설정·응답 오류로 조회할 수 없다. |
+| 500 | `INTERNAL_ERROR`. 예상하지 못한 서버 오류다. |
+
+[공개 응답 타입](../src/api-contracts/player/PlayerLookupResponse.type.ts)은 HTTP 상태와 성공·실패 본문을 함께 정의한다. Controller는 Application의 실패 타입을 이 계약으로 변환하고 Route는 상태별 본문 타입을 유지한 응답을 반환한다. 오류 본문은 `{ error: { code } }` 형식이며 모든 응답에 `Cache-Control: no-store`를 설정한다. Route Handler는 Controller에 위임하고 Composition에서 기존 `PlayerLookupService`와 `RiotAccountAdapter`를 연결한다. 검색은 계정 조회로 끝나며 경기 수집 접수는 별도의 명령으로 처리한다.
+
+HTTP 테스트는 성공 DTO와 입력 오류, 계정 부재, 호출 제한, 조회 장애의 응답 계약을 검증한다. Riot ID 검증과 외부 응답 분류는 기존 도메인·어댑터 spec을 사용한다.
+
+## 수집 HTTP 계약
+
+[접수](../src/api-contracts/match/MatchCollectionAdmissionResponse.type.ts), [상태 조회](../src/api-contracts/match/MatchCollectionStatusResponse.type.ts), [분석 조회](../src/api-contracts/analysis/AnalysisResponse.type.ts)는 HTTP 상태별 JSON 본문을 Controller와 Route의 반환 타입으로 명시한다.
 
 `POST /api/match-collection-jobs`의 JSON 입력은 `{ "puuid": "…", "queueId": 420 }`다. 기존 지원 큐와 PUUID 검증을 사용한다. Riot ID 검색은 별도 유스케이스다.
 
