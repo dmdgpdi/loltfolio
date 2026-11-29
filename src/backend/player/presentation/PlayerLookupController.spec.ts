@@ -11,7 +11,7 @@ import { toPlayerLookupHttpResponse } from "./toPlayerLookupHttpResponse";
 const url =
   "http://localhost/api/players/lookup?name=Test%20Player&tagLine=KR1";
 
-it("계정 조회 결과를 캐시 없이 공개 DTO로 반환한다", async () => {
+it("계정을 찾으면 PUUID와 계정의 Riot ID를 캐시 없이 반환한다", async () => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
       findByRiotId: async (id) => {
@@ -35,7 +35,7 @@ it("계정 조회 결과를 캐시 없이 공개 DTO로 반환한다", async () 
   });
 });
 
-it("중복 입력은 외부 조회 없이 400으로 반환한다", async () => {
+it("이름이 두 번 들어오면 Riot에 조회하지 않고 400을 반환한다", async () => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
       findByRiotId: async () => {
@@ -49,7 +49,7 @@ it("중복 입력은 외부 조회 없이 400으로 반환한다", async () => {
   expect(await response.json()).toEqual({ error: { code: "INVALID_RIOT_ID" } });
 });
 
-it("계정이 없으면 404를 반환한다", async () => {
+it("계정을 찾지 못하면 404를 반환한다", async () => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
       findByRiotId: async () => Result.succeed(null),
@@ -68,7 +68,7 @@ it.each([
   ["Wed, 21 Oct 2015 07:28:00 GMT", "Wed, 21 Oct 2015 07:28:00 GMT"],
   ["invalid", null],
   [null, null],
-])("호출 제한은 429로 반환하고 유효한 Retry-After만 전달한다 (%s)", async (retryAfter, expected) => {
+])("Riot 호출 제한은 429로 응답하고 유효한 재요청 시간만 전달한다 (%s → %s)", async (retryAfter, expected) => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
       findByRiotId: async () =>
@@ -84,7 +84,7 @@ it.each([
   });
 });
 
-it("조회 설정 오류는 내부 상세 없이 503을 반환한다", async () => {
+it("조회 설정에 문제가 있으면 내부 상세 없이 503을 반환한다", async () => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
       findByRiotId: async () =>
@@ -101,7 +101,7 @@ it("조회 설정 오류는 내부 상세 없이 503을 반환한다", async () 
   });
 });
 
-it("예상 밖 조회 예외는 내부 상세 없이 500으로 반환한다", async () => {
+it("예상치 못한 조회 예외가 나면 내부 상세 없이 500을 반환한다", async () => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
       findByRiotId: async () => {
