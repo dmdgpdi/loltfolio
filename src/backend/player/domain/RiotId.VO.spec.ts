@@ -20,14 +20,25 @@ it("이름과 태그라인으로 Riot ID를 생성한다", () => {
 });
 
 it.each([
-  { name: "Hide on bush", tagLine: "KR1", expected: true },
-  { name: "Other player", tagLine: "KR1", expected: false },
-  { name: "Hide on bush", tagLine: "KR2", expected: false },
-])("이름 $name·태그 $tagLine의 동등 비교 결과는 $expected 이다", ({
-  name,
-  tagLine,
-  expected,
-}) => {
+  {
+    title: "이름과 태그라인이 모두 같으면 같은 Riot ID로 판단한다",
+    name: "Hide on bush",
+    tagLine: "KR1",
+    expected: true,
+  },
+  {
+    title: "태그라인이 같아도 이름이 다르면 다른 Riot ID로 판단한다",
+    name: "Other player",
+    tagLine: "KR1",
+    expected: false,
+  },
+  {
+    title: "이름이 같아도 태그라인이 다르면 다른 Riot ID로 판단한다",
+    name: "Hide on bush",
+    tagLine: "KR2",
+    expected: false,
+  },
+])("$title", ({ name, tagLine, expected }) => {
   // Arrange
   const riotId = Result.unwrap(RiotId.create("Hide on bush", "KR1"));
 
@@ -58,7 +69,7 @@ it.each([
   " ",
   "   ",
   "\t\n",
-])("플레이어 이름이 빈 문자열 또는 공백(%j)이면 생성할 수 없다", (name) => {
+])("플레이어 이름이 비어 있거나 공백뿐이면 PlayerNameRequiredError를 반환한다 (%j)", (name) => {
   // Arrange: 테스트 인자와 명시한 입력을 사용한다.
 
   // Act
@@ -73,7 +84,7 @@ it.each([
   " ",
   "   ",
   "\t\n",
-])("태그라인이 빈 문자열 또는 공백(%j)이면 생성할 수 없다", (tagLine) => {
+])("태그라인이 비어 있거나 공백뿐이면 TagLineRequiredError를 반환한다 (%j)", (tagLine) => {
   // Arrange: 테스트 인자와 명시한 입력을 사용한다.
 
   // Act
