@@ -22,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("접수된 작업을 실제 Application으로 수집·확정한 뒤 종료한다", async () => {
+it("접수된 작업의 수집 결과를 확정하면 작업 상태가 SUCCEEDED가 된다", async () => {
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
   const stop = new AbortController();
@@ -39,7 +39,7 @@ it("접수된 작업을 실제 Application으로 수집·확정한 뒤 종료한
   expect(select).toHaveBeenCalledTimes(1);
 });
 
-it("종료 권한 발급과 이전 토큰 갱신이 겹쳐도 새 권한으로 완료한다", async () => {
+it("이전 수집 권한 갱신이 실패해도 이미 발급된 종료 권한으로 작업을 완료한다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
@@ -71,7 +71,7 @@ it("대기 중 종료 신호를 받으면 새 작업을 선점하지 않고 끝�
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("수집 중 주기적으로 갱신하며 종료 신호를 외부 요청에 전파한다", async () => {
+it("수집 중에는 권한을 주기적으로 갱신하고 종료 신호를 받으면 외부 요청을 취소한다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
@@ -100,7 +100,7 @@ it("수집 중 주기적으로 갱신하며 종료 신호를 외부 요청에 �
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("heartbeat 권한 상실은 요청을 취소하고 종료 결과를 임의로 기록하지 않는다", async () => {
+it("갱신 중 수집 권한을 잃으면 외부 요청을 취소하고 결과 기록을 건너뛴다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
@@ -127,7 +127,7 @@ it("heartbeat 권한 상실은 요청을 취소하고 종료 결과를 임의로
   expect(store.jobs.get("job-1")?.snapshot.outcome).toBeNull();
 });
 
-it("관측한 결과의 저장이 실패하면 수집하지 않고 같은 결과 기록만 재시도한다", async () => {
+it("수집 결과를 저장하지 못하면 같은 결과의 저장만 재시도한다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
@@ -152,7 +152,7 @@ it("관측한 결과의 저장이 실패하면 수집하지 않고 같은 결과
   expect(store.jobs.get("job-1")?.snapshot.status).toBe("SUCCEEDED");
 });
 
-it("완료 커밋 응답 유실은 같은 작업의 완료만 재확인한다", async () => {
+it("완료 저장 응답이 유실되면 상태 조회로 완료를 확인한다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
@@ -186,7 +186,7 @@ it("완료 커밋 응답 유실은 같은 작업의 완료만 재확인한다", 
   expect(store.jobs.get("job-1")?.snapshot.status).toBe("SUCCEEDED");
 });
 
-it("429 기록 커밋 응답이 유실되면 조회로 확인하고 다음 선점은 종료만 수행한다", async () => {
+it("429 저장 응답이 유실되면 결과를 조회하고 다시 선점할 때 종료만 확정한다", async () => {
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
   store.outcomeCommitError = new MatchCollectionJobPersistenceError({
@@ -230,7 +230,7 @@ it("429 기록 커밋 응답이 유실되면 조회로 확인하고 다음 선�
   });
 });
 
-it("관측한 429가 미저장 상태에서 heartbeat도 실패하면 결과를 잊고 재수집하지 않고 종료한다", async () => {
+it("429 결과를 저장하지 못한 상태에서 권한 갱신도 실패하면 재수집 없이 오류로 종료한다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   Result.unwrap(await store.admit({ puuid: "player", queueId: 420 }, 2));
@@ -262,7 +262,7 @@ it("관측한 429가 미저장 상태에서 heartbeat도 실패하면 결과를 
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("작업 선점 장애는 대기 간격을 두고 재시도하며 종료 시 대기를 정리한다", async () => {
+it("작업을 선점하지 못하면 재시도 간격만큼 기다리고 종료 신호를 받으면 대기를 취소한다", async () => {
   vi.useFakeTimers();
   const store = new MemoryMatchCollectionJobs();
   const stop = new AbortController();
