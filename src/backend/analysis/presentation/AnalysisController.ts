@@ -1,7 +1,10 @@
 import { Result } from "@praha/byethrow";
+import type { AnalysisResponse } from "@/api-contracts/analysis/AnalysisResponse.type";
 import type { AnalysisReader } from "@/backend/analysis/application/AnalysisReader";
+import { AnalysisCalculationError } from "@/backend/analysis/application/errors/AnalysisCalculationError";
 import { AnalysisReadError } from "@/backend/analysis/application/errors/AnalysisReadError";
 import type { AnalysisTarget } from "@/backend/analysis/application/types/AnalysisTarget.type";
+import { jsonResponse } from "@/backend/http/jsonResponse";
 import { QueueId } from "@/backend/match/domain/QueueId";
 import type { AnalysisHttpError } from "./AnalysisHttpError.type";
 
@@ -11,7 +14,7 @@ export class AnalysisController {
   constructor(private readonly reader: AnalysisReader) {}
 
   /** @description 완료 표본 부재와 입력·조회·계산 실패를 구분해 캐시 없는 응답을 반환한다. */
-  async get(request: Request): Promise<Response> {
+  async get(request: Request): Promise<AnalysisResponse> {
     try {
       const target = parseTarget(request);
 
@@ -26,17 +29,20 @@ export class AnalysisController {
       const result = await this.reader.findLatest(target);
 
       if (Result.isFailure(result)) {
-        return result.error instanceof AnalysisReadError
-          ? errorResponse(
-              503,
-              "ANALYSIS_READ_FAILED",
-              "분석 대상 경기를 조회할 수 없습니다.",
-            )
-          : errorResponse(
-              500,
-              "ANALYSIS_CALCULATION_FAILED",
-              "분석을 계산할 수 없습니다.",
-            );
+        const { error } = result;
+        if (error instanceof AnalysisReadError)
+          return errorResponse(
+            503,
+            "ANALYSIS_READ_FAILED",
+            "분석 대상 경기를 조회할 수 없습니다.",
+          );
+        if (error instanceof AnalysisCalculationError)
+          return errorResponse(
+            500,
+            "ANALYSIS_CALCULATION_FAILED",
+            "분석을 계산할 수 없습니다.",
+          );
+        throw error satisfies never;
       }
 
       if (result.value === null) {
@@ -47,9 +53,7 @@ export class AnalysisController {
         );
       }
 
-      return Response.json(result.value, {
-        headers: { "Cache-Control": "no-store" },
-      });
+      return jsonResponse(200, result.value);
     } catch {
       return errorResponse(
         500,
@@ -82,14 +86,9 @@ function parseTarget(request: Request): AnalysisTarget | null {
 }
 
 /** @description 오류 응답도 캐시하지 않고 상세 원인이나 원본 예외를 본문에 포함하지 않는다. */
-function errorResponse(
-  status: number,
-  code: AnalysisHttpError["error"]["code"],
-  message: string,
-): Response {
-  const body: AnalysisHttpError = { error: { code, message } };
-  return Response.json(body, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  });
+function errorResponse<
+  const Status extends number,
+  const Code extends AnalysisHttpError["error"]["code"],
+>(status: Status, code: Code, message: string) {
+  return jsonResponse(status, { error: { code, message } });
 }

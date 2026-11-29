@@ -12,6 +12,7 @@
 - `src/app`: 최소한의 Next.js 페이지·레이아웃·Route Handler 진입점.
 - `src/frontend`: 프론트엔드 구현. [프론트엔드 지침](src/frontend/AGENTS.md)을 따른다.
 - `src/backend`: 도메인 모듈과 데이터베이스 인프라. [백엔드 지침](src/backend/AGENTS.md)을 따른다.
+- [`src/api-contracts`](src/api-contracts/README.md): 프론트엔드와 백엔드가 공유하는 공개 API 계약.
 - `src/app`의 진입점은 위에 연결한 해당 프론트엔드·백엔드 아키텍처를 따른다.
 
 ## 개발 규칙
