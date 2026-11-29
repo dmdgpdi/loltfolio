@@ -75,7 +75,7 @@ it.each([
   }
 });
 
-it("복원 후에도 마지막 전이보다 이른 시각을 거부하고 외부 Date 변경으로부터 보호한다", () => {
+it("복원에 사용한 시각을 바꿔도 기록은 유지되고 마지막 전이보다 이른 결과 기록은 거부한다", () => {
   const job = createJob();
   Result.unwrap(job.start(new Date(1000)));
   const snapshot = job.snapshot;
