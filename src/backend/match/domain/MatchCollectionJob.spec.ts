@@ -7,7 +7,7 @@ import type { MatchCollectionJobData } from "./types/MatchCollectionJobData.type
 import type { MatchCollectionJobFailure } from "./types/MatchCollectionJobFailure.type";
 import type { MatchCollectionJobOutcome } from "./types/MatchCollectionJobOutcome.type";
 
-it("작업을 접수하고 경기 목록을 수집한 뒤 성공 결과를 확정한다", () => {
+it("경기 목록을 확정한 작업은 성공 결과를 기록한 뒤 성공으로 종료된다", () => {
   // Arrange
   const job = Result.unwrap(
     MatchCollectionJob.create({
@@ -61,7 +61,7 @@ it("접수 직후에는 대기 상태이며 경기 목록·실행 시각·결과
   });
 });
 
-it("부분 성공도 결과 기록과 최종 종료를 구분한다", () => {
+it("부분 성공을 기록하면 종료 확정을 기다리고 완료하면 부분 성공으로 종료된다", () => {
   // Arrange
   const job = runningJob();
   Result.unwrap(job.selectMatches(["KR_1", "missing"]));
@@ -194,7 +194,7 @@ it("종료된 작업과 같은 대상의 새 작업은 별도 시도 수와 새 
   expect(oldJob.snapshot.status).toBe("FAILED");
 });
 
-it("정상 빈 목록은 미확정 null과 구분하며 0경기 성공을 허용한다", () => {
+it("경기가 없어도 빈 목록을 확정하면 성공으로 종료할 수 있다", () => {
   // Arrange
   const job = runningJob();
   const unselected = job.snapshot;
@@ -225,8 +225,10 @@ it("20개 경기의 원래 순서를 보존하고 같은 목록의 재확인은 
 });
 
 it.each([
-  -1, 0, 1,
-])("복구 예정 시각과 %i ms 차이에서 실행 가능 여부를 판단한다", (offset) => {
+  { offset: -1, title: "복구 예정 시각 1ms 전에는 다시 시작할 수 없다" },
+  { offset: 0, title: "복구 예정 시각에 도달하면 다시 시작할 수 있다" },
+  { offset: 1, title: "복구 예정 시각이 1ms 지나면 다시 시작할 수 있다" },
+])("$title", ({ offset }) => {
   // Arrange
   const job = runningJob();
   Result.unwrap(job.scheduleRetry(temporaryFailure(), at(5), at(2)));
@@ -367,7 +369,7 @@ it.each([
   );
 });
 
-it("지원하지 않는 큐를 타입 단언으로 주입해도 거부한다", () => {
+it("지원하지 않는 큐는 InvalidMatchCollectionJobError로 거부한다", () => {
   // Arrange
   const input = {
     jobId: "job-1",
@@ -488,11 +490,11 @@ it.each([
 });
 
 it.each([
-  "start",
-  "select",
-  "retry",
-  "record",
-] as const)("결과 기록 후 %s로 수집을 재개하거나 결과를 교체하지 않는다", (action) => {
+  { action: "start", title: "결과 기록한 뒤에는 수집을 다시 시작할 수 없다" },
+  { action: "select", title: "결과 기록한 뒤에는 경기 목록을 선택할 수 없다" },
+  { action: "retry", title: "결과 기록한 뒤에는 재시도를 예약할 수 없다" },
+  { action: "record", title: "결과 기록한 뒤에는 결과를 다시 기록할 수 없다" },
+] as const)("$title", ({ action }) => {
   // Arrange
   const job = runningJob();
   Result.unwrap(
@@ -520,7 +522,7 @@ it.each([
   "SUCCEEDED",
   "PARTIALLY_SUCCEEDED",
   "FAILED",
-] as const)("%s로 종료한 작업은 어떤 동작으로도 변경하지 않는다", (status) => {
+] as const)("%s로 종료한 작업은 재시작·목록 선택·재시도·결과 기록·재종료를 거부한다", (status) => {
   // Arrange
   const job = runningJob();
   Result.unwrap(job.selectMatches(["KR_1"]));
@@ -554,11 +556,11 @@ it.each([
 });
 
 it.each([
-  "select",
-  "retry",
-  "record",
-  "finish",
-] as const)("대기 작업에서 %s를 실행하지 않는다", (action) => {
+  { action: "select", title: "작업 시작 전에는 경기 목록을 선택할 수 없다" },
+  { action: "retry", title: "작업 시작 전에는 재시도를 예약할 수 없다" },
+  { action: "record", title: "작업 시작 전에는 결과를 기록할 수 없다" },
+  { action: "finish", title: "작업 시작 전에는 작업을 종료할 수 없다" },
+] as const)("$title", ({ action }) => {
   // Arrange
   const job = newJob();
   const before = job.snapshot;
@@ -574,9 +576,12 @@ it.each([
 });
 
 it.each([
-  "start",
-  "finish",
-] as const)("수집 실행 중 %s로 중복 시작하거나 결과 없이 종료하지 않는다", (action) => {
+  { action: "start", title: "수집 중에는 같은 작업을 다시 시작할 수 없다" },
+  {
+    action: "finish",
+    title: "수집 중에는 결과를 기록하기 전에 종료할 수 없다",
+  },
+] as const)("$title", ({ action }) => {
   // Arrange
   const job = runningJob();
   const before = job.snapshot;
@@ -592,11 +597,11 @@ it.each([
 });
 
 it.each([
-  "select",
-  "retry",
-  "record",
-  "finish",
-] as const)("복구 대기 중 %s로 수집 실행을 건너뛰지 않는다", (action) => {
+  { action: "select", title: "재시도 대기 중에는 경기 목록을 선택할 수 없다" },
+  { action: "retry", title: "재시도 대기 중에는 재시도를 다시 예약할 수 없다" },
+  { action: "record", title: "재시도 대기 중에는 결과를 기록할 수 없다" },
+  { action: "finish", title: "재시도 대기 중에는 작업을 종료할 수 없다" },
+] as const)("$title", ({ action }) => {
   // Arrange
   const job = runningJob();
   Result.unwrap(job.scheduleRetry(temporaryFailure(), at(5), at(2)));
