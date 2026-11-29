@@ -120,8 +120,22 @@ it("복사할 때 플레이어와 큐 식별자를 모두 보존한다", () => {
 });
 
 it.each([
-  -1, 0, 1,
-])("마지막 성공 후 20분 경계에서 %i ms 차이로 시작 가능 여부를 판단한다", (offset) => {
+  {
+    title: "성공 후 20분이 되기 1ms 전에는 새 수집을 시작할 수 없다",
+    offset: -1,
+    expected: false,
+  },
+  {
+    title: "성공 후 정확히 20분이 지나면 새 수집을 시작할 수 있다",
+    offset: 0,
+    expected: true,
+  },
+  {
+    title: "성공 후 20분을 1ms 넘기면 새 수집을 시작할 수 있다",
+    offset: 1,
+    expected: true,
+  },
+])("$title", ({ offset, expected }) => {
   // Arrange
   const sync = new MatchSync("player-puuid", 420);
   Result.unwrap(sync.start(at(0)));
@@ -132,27 +146,38 @@ it.each([
   const canStart = sync.canStart(now);
 
   // Assert
-  expect(canStart).toBe(offset >= 0);
+  expect(canStart).toBe(expected);
 });
 
 it.each([
-  -1, 0, 1,
-])("API 재시도 시각 경계에서 %i ms 차이로 시작 가능 여부를 판단한다", (offset) => {
+  {
+    title: "API 재시도 시각 1ms 전에는 수집을 재시도할 수 없다",
+    offset: -1,
+    expected: false,
+  },
+  {
+    title: "API 재시도 시각에 도달하면 수집을 재시도할 수 있다",
+    offset: 0,
+    expected: true,
+  },
+  {
+    title: "API 재시도 시각을 1ms 넘기면 수집을 재시도할 수 있다",
+    offset: 1,
+    expected: true,
+  },
+])("$title", ({ offset, expected }) => {
   // Arrange
   const sync = new MatchSync("player-puuid", 420);
   Result.unwrap(sync.start(at(0)));
+  Result.unwrap(sync.fail(at(5)));
+  const now = new Date(at(5).getTime() + offset);
 
   // Act
-  Result.unwrap(sync.fail(at(5)));
+  const canStart = sync.canStart(now);
 
   // Assert
   expect(sync.retryAvailableAt).toEqual(at(5));
-
-  // Act
-  const canStart = sync.canStart(new Date(at(5).getTime() + offset));
-
-  // Assert
-  expect(canStart).toBe(offset >= 0);
+  expect(canStart).toBe(expected);
 });
 
 it("성공 기록 없이 실패하면 20분을 기다리지 않고 재시도할 수 있다", () => {
