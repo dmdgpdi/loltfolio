@@ -268,7 +268,7 @@ it.each([595000, 605000])("5초 경계 시각 %s는 허용한다", (value) => {
   expect(Result.isSuccess(result)).toBe(true);
 });
 
-it("빈 입력은 모든 지표를 숫자 없이 반환한다", () => {
+it("경기가 없으면 라인전은 0경기이며 초반 우위율과 10분 본인 골드는 계산할 수 없다", () => {
   // Arrange
   const records: LaningRecord[] = [];
 
@@ -287,7 +287,12 @@ it("빈 입력은 모든 지표를 숫자 없이 반환한다", () => {
     notProvidedCount: 0,
     unknownCount: 0,
   });
-  expect(result.value.tenMinutes.own.gold).not.toHaveProperty("value");
+  expect(result.value.tenMinutes.own.gold).toEqual({
+    status: "UNAVAILABLE",
+    sampleCount: 0,
+    notProvidedCount: 0,
+    unknownCount: 0,
+  });
 });
 
 it("중첩 결과를 동결하고 입력 변경과 후속 집계로부터 분리한다", () => {
