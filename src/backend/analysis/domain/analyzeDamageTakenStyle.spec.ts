@@ -4,7 +4,7 @@ import { analyzeDamageTakenStyle } from "./analyzeDamageTakenStyle";
 import { InvalidAnalysisValueError } from "./errors/InvalidAnalysisValueError";
 import type { DamageTakenRecord } from "./types/DamageTakenRecord.type";
 
-it("피해·경감량을 분리하고 팀 비중은 경기별 비율의 평균을 백분율로 바꾼다", () => {
+it("받은 피해와 경감량은 각각 확보된 경기로 평균을 내고, 팀 피해 비중은 경기별 비율을 평균 내어 백분율로 표시한다", () => {
   // Arrange
   const records: DamageTakenRecord[] = [
     {
@@ -53,7 +53,7 @@ it("피해·경감량을 분리하고 팀 비중은 경기별 비율의 평균�
 
 it.each([
   0, 1,
-])("팀 피해 원비율의 경계 %s를 허용하고 백분율로 변환한다", (value) => {
+])("팀 피해 비율이 경계값 %s이면 유효한 표본으로 집계하고 백분율로 표시한다", (value) => {
   // Arrange
   const input = zeroRecord();
   Reflect.set(input.teamDamageTakenRatio, "value", value);
@@ -72,7 +72,7 @@ it.each([
   });
 });
 
-it("빈 입력과 전부 미제공인 관측은 수치를 만들지 않는다", () => {
+it("경기가 없거나 모든 값이 미제공이면 경기 수를 구분하고 피해 지표는 계산하지 않는다", () => {
   // Arrange
   const input = zeroRecord();
 
@@ -99,7 +99,7 @@ it("빈 입력과 전부 미제공인 관측은 수치를 만들지 않는다", 
   expect(JSON.stringify(missing.value)).not.toContain('"status":"AVAILABLE"');
 });
 
-it("반환 그래프를 동결하고 원본 변경 및 후속 계산과 분리한다", () => {
+it("피해 분석 결과는 중첩 값까지 변경할 수 없고, 경기 기록을 바꿔 다시 분석해도 기존 결과를 유지한다", () => {
   // Arrange
   const input = zeroRecord();
 
@@ -124,7 +124,7 @@ it.each([
   1.1,
   NaN,
   Infinity,
-])("범위를 벗어난 팀 피해 원비율 %s를 거부한다", (value) => {
+])("팀 피해 비율 %s가 0에서 1 사이의 유한한 수가 아니면 InvalidAnalysisValueError를 반환한다", (value) => {
   // Arrange
   const record: DamageTakenRecord = {
     damageTaken: { status: "NOT_PROVIDED" },
@@ -143,7 +143,7 @@ it.each([
   "damageTaken",
   "damageMitigated",
   "teamDamageTakenRatio",
-] as const)("%s의 잘못된 확보 값을 입력 오류로 전달한다", (key) => {
+] as const)("확보된 %s에 음수를 입력하면 InvalidAnalysisValueError를 반환한다", (key) => {
   // Arrange
   const input = zeroRecord();
   Reflect.set(input[key], "value", -1);
