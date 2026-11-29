@@ -6,7 +6,7 @@ import { PlayerLookupError } from "./errors/PlayerLookupError";
 import { PlayerNotFoundError } from "./errors/PlayerNotFoundError";
 import { PlayerLookupService } from "./PlayerLookupService";
 
-it("Riot ID에 해당하는 플레이어를 반환한다", async () => {
+it("Riot ID로 계정을 찾으면 해당 플레이어를 반환한다", async () => {
   // Arrange
   const riotId = Result.unwrap(RiotId.create("Hide on bush", "KR1"));
   const player = new Player("example-puuid", riotId);
@@ -22,7 +22,7 @@ it("Riot ID에 해당하는 플레이어를 반환한다", async () => {
   expect(result).toEqual(Result.succeed(player));
 });
 
-it("플레이어가 없으면 미발견 오류를 반환한다", async () => {
+it("계정 조회 결과가 없으면 PlayerNotFoundError를 반환한다", async () => {
   // Arrange
   const riotId = Result.unwrap(RiotId.create("Hide on bush", "KR1"));
   const service = new PlayerLookupService({
@@ -36,7 +36,7 @@ it("플레이어가 없으면 미발견 오류를 반환한다", async () => {
   expect(result).toEqual(Result.fail(expect.any(PlayerNotFoundError)));
 });
 
-it("외부 조회 실패를 원인과 함께 반환한다", async () => {
+it("계정 조회에 실패하면 원래 오류를 그대로 반환한다", async () => {
   // Arrange
   const riotId = Result.unwrap(RiotId.create("Hide on bush", "KR1"));
   const error = new PlayerLookupError({

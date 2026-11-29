@@ -17,7 +17,7 @@ it.each([
   "ASIA",
   "AMERICAS",
   "EUROPE",
-])("%s 호스트에서 계정을 조회하고 Player로 변환한다", async (region) => {
+])("%s에서 Riot ID로 계정을 찾으면 응답의 플레이어 정보를 반환한다", async (region) => {
   // Arrange
   const request = vi.fn<typeof fetch>().mockResolvedValue(
     Response.json({
@@ -65,7 +65,7 @@ it("응답에서 이름과 태그가 생략되면 검색에 사용한 Riot ID를
   expect(isEqual).toBe(true);
 });
 
-it("404는 미발견 결과로 반환한다", async () => {
+it("Riot이 계정을 찾지 못해 404를 반환하면 조회 결과는 null이다", async () => {
   // Arrange
   const adapter = createAdapter(
     async () => new Response(null, { status: 404 }),
@@ -78,18 +78,29 @@ it("404는 미발견 결과로 반환한다", async () => {
   expect(lookupResult).toEqual(Result.succeed(null));
 });
 
-it.each([
-  [400, PlayerLookupRequestError],
-  [401, PlayerLookupAuthenticationError],
-  [403, PlayerLookupAuthenticationError],
-  [405, PlayerLookupRequestError],
-  [415, PlayerLookupRequestError],
-  [429, PlayerLookupRateLimitError],
-  [500, PlayerLookupUnavailableError],
-  [502, PlayerLookupUnavailableError],
-  [503, PlayerLookupUnavailableError],
-  [504, PlayerLookupUnavailableError],
-])("HTTP %i는 조회 실패로 반환한다", async (status, ErrorClass) => {
+it.each(
+  (
+    [
+      [400, PlayerLookupRequestError],
+      [401, PlayerLookupAuthenticationError],
+      [403, PlayerLookupAuthenticationError],
+      [405, PlayerLookupRequestError],
+      [415, PlayerLookupRequestError],
+      [429, PlayerLookupRateLimitError],
+      [500, PlayerLookupUnavailableError],
+      [502, PlayerLookupUnavailableError],
+      [503, PlayerLookupUnavailableError],
+      [504, PlayerLookupUnavailableError],
+    ] as const
+  ).map(([status, ErrorClass]) => ({
+    status,
+    ErrorClass,
+    errorName: ErrorClass.name,
+  })),
+)("Riot 계정 조회가 $status로 실패하면 $errorName을 반환한다", async ({
+  status,
+  ErrorClass,
+}) => {
   // Arrange
   const adapter = createAdapter(async () => new Response(null, { status }));
 
@@ -110,7 +121,7 @@ it.each([
   { puuid: 123 },
   { puuid: "id", gameName: "" },
   { puuid: "id", tagLine: null },
-])("잘못된 계정 응답(%j)은 실패로 반환한다", async (body) => {
+])("계정 정보가 올바르지 않으면 PlayerLookupResponseError를 반환한다 (%j)", async (body) => {
   // Arrange
   const adapter = createAdapter(async () => Response.json(body));
 
@@ -123,7 +134,7 @@ it.each([
   );
 });
 
-it("네트워크 오류를 원인으로 보존한다", async () => {
+it("Riot에 연결하지 못하면 원래 예외를 실패 원인으로 남긴다", async () => {
   // Arrange
   const cause = new Error("network failure");
   const adapter = createAdapter(async () => {
@@ -142,7 +153,7 @@ it("네트워크 오류를 원인으로 보존한다", async () => {
 it.each([
   { apiKey: "", region: "ASIA" },
   { apiKey: "test-key", region: "INVALID" },
-])("잘못된 설정이면 외부 호출 없이 실패한다", async (options) => {
+])("조회 설정이 잘못되면 Riot에 요청하기 전에 설정 오류를 반환한다", async (options) => {
   // Arrange
   const request = vi.fn<typeof fetch>();
   const adapter = createAdapter(request, options);
@@ -157,12 +168,23 @@ it.each([
   expect(request).not.toHaveBeenCalled();
 });
 
-it.each([
-  [401, PlayerLookupAuthenticationError],
-  [404, PlayerNotFoundError],
-  [429, PlayerLookupRateLimitError],
-  [503, PlayerLookupUnavailableError],
-])("HTTP %i 오류가 Adapter에서 LookupService까지 전달된다", async (status, ErrorClass) => {
+it.each(
+  (
+    [
+      [401, PlayerLookupAuthenticationError],
+      [404, PlayerNotFoundError],
+      [429, PlayerLookupRateLimitError],
+      [503, PlayerLookupUnavailableError],
+    ] as const
+  ).map(([status, ErrorClass]) => ({
+    status,
+    ErrorClass,
+    errorName: ErrorClass.name,
+  })),
+)("Riot 응답이 $status이면 서비스에서 $errorName으로 확인할 수 있다", async ({
+  status,
+  ErrorClass,
+}) => {
   // Arrange
   const adapter = createAdapter(async () => new Response(null, { status }));
   const service = new PlayerLookupService(adapter);
@@ -174,7 +196,7 @@ it.each([
   expect(result).toEqual(Result.fail(expect.any(ErrorClass)));
 });
 
-it("JSON 파싱 실패도 응답 오류로 반환한다", async () => {
+it("Riot이 성공으로 응답해도 JSON을 읽을 수 없으면 PlayerLookupResponseError를 반환한다", async () => {
   // Arrange
   const adapter = createAdapter(
     async () => new Response("invalid json", { status: 200 }),
@@ -203,7 +225,7 @@ it.each([429, 503])("HTTP %i 응답을 자동 재시도하지 않는다", async 
   expect(request).toHaveBeenCalledOnce();
 });
 
-it("요청 제한의 Retry-After가 LookupService까지 전달된다", async () => {
+it("Riot이 호출을 제한하면 재요청 대기 시간을 서비스 오류에 보존한다", async () => {
   // Arrange
   const adapter = createAdapter(
     async () =>
