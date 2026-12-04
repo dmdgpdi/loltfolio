@@ -1,7 +1,12 @@
 import { Result } from "@praha/byethrow";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { PlayerLookupAuthenticationError } from "@/backend/player/application/errors/PlayerLookupAuthenticationError";
 import { PlayerLookupConfigurationError } from "@/backend/player/application/errors/PlayerLookupConfigurationError";
+import { PlayerLookupError } from "@/backend/player/application/errors/PlayerLookupError";
 import { PlayerLookupRateLimitError } from "@/backend/player/application/errors/PlayerLookupRateLimitError";
+import { PlayerLookupRequestError } from "@/backend/player/application/errors/PlayerLookupRequestError";
+import { PlayerLookupResponseError } from "@/backend/player/application/errors/PlayerLookupResponseError";
+import { PlayerLookupUnavailableError } from "@/backend/player/application/errors/PlayerLookupUnavailableError";
 import { PlayerLookupService } from "@/backend/player/application/PlayerLookupService";
 import { Player } from "@/backend/player/domain/Player";
 import { RiotId } from "@/backend/player/domain/RiotId.VO";
@@ -35,17 +40,30 @@ it("계정을 찾으면 PUUID와 계정의 Riot ID를 캐시 없이 반환한다
   });
 });
 
-it("이름이 두 번 들어오면 Riot에 조회하지 않고 400을 반환한다", async () => {
+it.each([
+  ["이름 누락", "tagLine=KR1"],
+  ["태그 누락", "name=Test"],
+  ["빈 이름", "name=&tagLine=KR1"],
+  ["공백 이름", "name=%20%09&tagLine=KR1"],
+  ["빈 태그", "name=Test&tagLine="],
+  ["공백 태그", "name=Test&tagLine=%20%09"],
+  ["이름 중복", "name=Test&name=Other&tagLine=KR1"],
+  ["태그 중복", "name=Test&tagLine=KR1&tagLine=KR2"],
+])("%s이면 계정을 조회하지 않고 캐시 없는 400을 반환한다", async (_, query) => {
+  const lookup = vi.fn(async () => Result.succeed(null));
   const controller = new PlayerLookupController(
-    new PlayerLookupService({
-      findByRiotId: async () => {
-        throw new Error("조회하면 안 됨");
-      },
-    }),
+    new PlayerLookupService({ findByRiotId: lookup }),
   );
-  const reply = await controller.get(new Request(`${url}&name=Other`));
-  const response = toPlayerLookupHttpResponse(reply);
+
+  const response = toPlayerLookupHttpResponse(
+    await controller.get(
+      new Request(`http://localhost/api/players/lookup?${query}`),
+    ),
+  );
+
+  expect(lookup).not.toHaveBeenCalled();
   expect(response.status).toBe(400);
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(await response.json()).toEqual({ error: { code: "INVALID_RIOT_ID" } });
 });
 
@@ -84,18 +102,26 @@ it.each([
   });
 });
 
-it("조회 설정에 문제가 있으면 내부 상세 없이 503을 반환한다", async () => {
+it.each([
+  new PlayerLookupAuthenticationError({
+    status: 401,
+    cause: new Error("secret"),
+  }),
+  new PlayerLookupConfigurationError({ cause: new Error("secret") }),
+  new PlayerLookupError({ cause: new Error("secret") }),
+  new PlayerLookupRequestError({ status: 400, cause: new Error("secret") }),
+  new PlayerLookupResponseError({ cause: new Error("secret") }),
+  new PlayerLookupUnavailableError({ status: 503, cause: new Error("secret") }),
+])("%s 조회 실패는 내부 상세 없이 캐시 없는 503을 반환한다", async (error) => {
   const controller = new PlayerLookupController(
     new PlayerLookupService({
-      findByRiotId: async () =>
-        Result.fail(
-          new PlayerLookupConfigurationError({ cause: new Error("secret") }),
-        ),
+      findByRiotId: async () => Result.fail(error),
     }),
   );
   const reply = await controller.get(new Request(url));
   const response = toPlayerLookupHttpResponse(reply);
   expect(response.status).toBe(503);
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(await response.json()).toEqual({
     error: { code: "PLAYER_LOOKUP_FAILED" },
   });
