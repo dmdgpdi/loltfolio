@@ -396,20 +396,49 @@ it("수집 중 취소되면 반환된 경기를 저장하거나 성공을 기록
   expect(store.jobs.get("job-1")?.snapshot.outcome).toBeNull();
 });
 
-it("대상이나 확정 목록 밖의 경기 결과는 저장하지 않는다", async () => {
-  // Arrange
+it.each([
+  { title: "다른 플레이어", overrides: { puuid: "other" } },
+  { title: "다른 큐", overrides: { queueId: 440 as const } },
+  { title: "확정 목록 밖 경기", overrides: { matchId: "unselected" } },
+])("$title 결과는 저장하지 않고 응답 오류로 기록한다", async ({
+  overrides,
+}) => {
   const { store, source, assignment, service } = await setup();
   source.collectSelection.mockResolvedValue(
     Result.succeed({
-      matches: [new PlayerMatch(createPlayerMatchData({ puuid: "other" }))],
+      matches: [new PlayerMatch(createPlayerMatchData(overrides))],
       outcome: { status: "SUCCEEDED" },
     }),
   );
 
-  // Act
-  await service.execute(assignment, new AbortController().signal);
+  const result = await service.execute(
+    assignment,
+    new AbortController().signal,
+  );
 
-  // Assert
+  expect(Result.isSuccess(result)).toBe(true);
+  expect(store.savedMatches).toEqual([]);
+  expect(store.jobs.get("job-1")?.snapshot.outcome).toEqual({
+    status: "FAILED",
+    failure: { code: "INVALID_RESPONSE", retryAvailableAt: null },
+  });
+});
+
+it("같은 경기가 두 번 반환되면 저장하지 않고 응답 오류로 기록한다", async () => {
+  const { store, source, assignment, service, match } = await setup();
+  source.collectSelection.mockResolvedValue(
+    Result.succeed({
+      matches: [match, match],
+      outcome: { status: "SUCCEEDED" },
+    }),
+  );
+
+  const result = await service.execute(
+    assignment,
+    new AbortController().signal,
+  );
+
+  expect(Result.isSuccess(result)).toBe(true);
   expect(store.savedMatches).toEqual([]);
   expect(store.jobs.get("job-1")?.snapshot.outcome).toEqual({
     status: "FAILED",

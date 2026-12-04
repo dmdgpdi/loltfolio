@@ -427,6 +427,63 @@ it.each([
   });
 });
 
+it.each([
+  {
+    error: new MatchCollectionError({
+      reason: "HTTP",
+      status: 429,
+      retryAvailableAt: new Date(10000),
+    }),
+    code: "RIOT_RATE_LIMITED",
+    retryAvailableAt: new Date(10000),
+  },
+  {
+    error: new MatchCollectionError({ reason: "HTTP", status: 401 }),
+    code: "AUTHENTICATION_FAILED",
+    retryAvailableAt: null,
+  },
+  {
+    error: new MatchCollectionError({ reason: "HTTP", status: 403 }),
+    code: "AUTHENTICATION_FAILED",
+    retryAvailableAt: null,
+  },
+  {
+    error: new MatchCollectionError({ reason: "CONFIGURATION" }),
+    code: "CONFIGURATION_ERROR",
+    retryAvailableAt: null,
+  },
+  {
+    error: new MatchCollectionError({ reason: "INVALID_RESPONSE" }),
+    code: "INVALID_RESPONSE",
+    retryAvailableAt: null,
+  },
+  {
+    error: new MatchCollectionError({ reason: "HTTP", status: 400 }),
+    code: "COLLECTION_FAILED",
+    retryAvailableAt: null,
+  },
+])("최초 목록의 $code 오류는 자동 복구하지 않는 실패로 원인을 보존한다", async ({
+  error,
+  code,
+  retryAvailableAt,
+}) => {
+  const source = sourceFor({
+    ...clientFor([]),
+    findRecentMatchIds: async () => Result.fail(error),
+  });
+
+  const result = await source.findSelection(
+    target,
+    new AbortController().signal,
+  );
+
+  expect(result).toEqual(Result.fail(expect.any(MatchCollectionAttemptError)));
+  expect(Result.unwrapError(result)).toMatchObject({
+    cause: error,
+    failure: { code, retryAvailableAt },
+  });
+});
+
 it("분류하지 못한 캐시 조회 장애는 추측해 재시도하지 않고 원인을 보존한다", async () => {
   // Arrange
   const cause = new MatchRepositoryError({
