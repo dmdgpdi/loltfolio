@@ -1,5 +1,5 @@
 import { Result } from "@praha/byethrow";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { MemoryMatchCollectionJobs } from "@/backend/match/testing/MemoryMatchCollectionJobs";
 import { MatchCollectionJobPersistenceError } from "./errors/MatchCollectionJobPersistenceError";
 import { MatchCollectionLeaseLostError } from "./errors/MatchCollectionLeaseLostError";
@@ -152,6 +152,48 @@ it("수집 권한으로 종료 확정을 요청하지 않는다", async () => {
   expect(result).toEqual(
     Result.fail(expect.any(MatchCollectionLeaseLostError)),
   );
+});
+
+it.each([
+  "취소된 요청",
+  "다른 작업의 권한",
+  "종료 확정 전 상태",
+  "기록된 결과 없음",
+])("%s에서는 완료 저장을 호출하지 않는다", async (scenario) => {
+  const { store, assignment } = await setup();
+  const recorded = Result.unwrap(
+    await store.recordOutcome(assignment.lease, {
+      status: "FAILED",
+      failure: { code: "COLLECTION_FAILED", retryAvailableAt: null },
+    }),
+  );
+  const stop = new AbortController();
+  const candidate = {
+    job: { ...recorded.job },
+    lease: { ...recorded.lease },
+  };
+  if (scenario === "취소된 요청") stop.abort();
+  if (scenario === "다른 작업의 권한") candidate.lease.jobId = "other-job";
+  if (scenario === "종료 확정 전 상태") candidate.job.status = "RUNNING";
+  if (scenario === "기록된 결과 없음") candidate.job.outcome = null;
+  const finish = vi.fn<MatchCollectionCompletion["finish"]>(async () =>
+    Result.succeed(undefined),
+  );
+  const completion: MatchCollectionCompletion = {
+    recordOutcome: store.recordOutcome.bind(store),
+    finish,
+  };
+
+  const result = await new FinalizeMatchCollection(completion).execute(
+    candidate,
+    stop.signal,
+  );
+
+  expect(result).toEqual(
+    Result.fail(expect.any(MatchCollectionLeaseLostError)),
+  );
+  expect(finish).not.toHaveBeenCalled();
+  expect(store.jobs.get("job-1")?.snapshot.status).toBe("FINALIZING");
 });
 
 /** @description 실제 도메인 상태를 가진 실행 작업을 각 테스트마다 새로 준비한다. */
