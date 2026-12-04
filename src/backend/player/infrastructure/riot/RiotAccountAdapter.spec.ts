@@ -65,6 +65,31 @@ it("응답에서 이름과 태그가 생략되면 검색에 사용한 Riot ID를
   expect(isEqual).toBe(true);
 });
 
+it.each([
+  {
+    body: { puuid: "test-puuid", gameName: "응답 이름" },
+    name: "응답 이름",
+    tagLine: "KR1",
+  },
+  {
+    body: { puuid: "test-puuid", tagLine: "KR2" },
+    name: "플레이어 / 이름",
+    tagLine: "KR2",
+  },
+])("이름이나 태그 하나만 생략되면 해당 값만 요청 값으로 보완한다 (%j)", async ({
+  body,
+  name,
+  tagLine,
+}) => {
+  const adapter = createAdapter(async () => Response.json(body));
+
+  const player = Result.unwrap(await adapter.findByRiotId(riotId));
+
+  expect(player?.puuid).toBe("test-puuid");
+  expect(player?.riotId.name).toBe(name);
+  expect(player?.riotId.tagLine).toBe(tagLine);
+});
+
 it("Riot이 계정을 찾지 못해 404를 반환하면 조회 결과는 null이다", async () => {
   // Arrange
   const adapter = createAdapter(

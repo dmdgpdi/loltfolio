@@ -19,6 +19,13 @@ it("이름과 태그라인으로 Riot ID를 생성한다", () => {
   expect(riotId.tagLine).toBe("KR1");
 });
 
+it("공백뿐인 값은 거부하지만 유효한 이름과 태그의 앞뒤 공백은 보존한다", () => {
+  const riotId = Result.unwrap(RiotId.create(" Hide on bush ", " KR1 "));
+
+  expect(riotId.name).toBe(" Hide on bush ");
+  expect(riotId.tagLine).toBe(" KR1 ");
+});
+
 it.each([
   {
     title: "이름과 태그라인이 모두 같으면 같은 Riot ID로 판단한다",
@@ -36,6 +43,30 @@ it.each([
     title: "이름이 같아도 태그라인이 다르면 다른 Riot ID로 판단한다",
     name: "Hide on bush",
     tagLine: "KR2",
+    expected: false,
+  },
+  {
+    title: "이름의 대소문자가 다르면 다른 Riot ID로 판단한다",
+    name: "hide on bush",
+    tagLine: "KR1",
+    expected: false,
+  },
+  {
+    title: "태그라인의 대소문자가 다르면 다른 Riot ID로 판단한다",
+    name: "Hide on bush",
+    tagLine: "kr1",
+    expected: false,
+  },
+  {
+    title: "이름의 앞뒤 공백이 다르면 다른 Riot ID로 판단한다",
+    name: " Hide on bush ",
+    tagLine: "KR1",
+    expected: false,
+  },
+  {
+    title: "태그라인의 앞뒤 공백이 다르면 다른 Riot ID로 판단한다",
+    name: "Hide on bush",
+    tagLine: " KR1 ",
     expected: false,
   },
 ])("$title", ({ name, tagLine, expected }) => {
