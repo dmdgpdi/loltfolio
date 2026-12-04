@@ -141,16 +141,32 @@ it.each([
   );
 });
 
-it("큐가 랭크여도 맵·규칙이 미확보면 라인전 대상이라고 추정하지 않는다", () => {
-  // Arrange
-  const match = new PlayerMatch(
-    createPlayerMatchData({ mapId: { status: "UNKNOWN" } }),
-  );
+it.each([
+  { title: "맵 미제공", overrides: { mapId: { status: "NOT_PROVIDED" } } },
+  { title: "맵 판별 불가", overrides: { mapId: { status: "UNKNOWN" } } },
+  {
+    title: "협곡 외 맵",
+    overrides: { mapId: { status: "AVAILABLE", value: 12 } },
+  },
+  {
+    title: "게임 규칙 미제공",
+    overrides: { gameMode: { status: "NOT_PROVIDED" } },
+  },
+  {
+    title: "게임 규칙 판별 불가",
+    overrides: { gameMode: { status: "UNKNOWN" } },
+  },
+  {
+    title: "클래식 외 규칙",
+    overrides: { gameMode: { status: "AVAILABLE", value: "ARAM" } },
+  },
+] as const)("랭크 큐라도 $title 이면 라인전 대상으로 추정하지 않는다", ({
+  overrides,
+}) => {
+  const match = new PlayerMatch(createPlayerMatchData(overrides));
 
-  // Act
   const input = toAnalysisMatchInput(match);
 
-  // Assert
   expect(input.laning.gameRule).toBe("OTHER");
 });
 

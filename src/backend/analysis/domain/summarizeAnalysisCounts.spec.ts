@@ -70,6 +70,29 @@ it("미제공·판별 불가만 있으면 0회 통계를 만들지 않는다", (
   );
 });
 
+it("빈 입력은 표본 없는 계산 불가이며 실제 0 한 건은 유효한 표본이다", () => {
+  const empty = summarizeAnalysisCounts([]);
+  const zero = summarizeAnalysisCounts([{ status: "AVAILABLE", value: 0 }]);
+
+  expect(empty).toEqual(
+    Result.succeed({
+      status: "UNAVAILABLE",
+      sampleCount: 0,
+      notProvidedCount: 0,
+      unknownCount: 0,
+    }),
+  );
+  expect(zero).toEqual(
+    Result.succeed({
+      status: "AVAILABLE",
+      sampleCount: 1,
+      notProvidedCount: 0,
+      unknownCount: 0,
+      value: { total: 0, average: 0, maximum: 0, occurredMatchCount: 0 },
+    }),
+  );
+});
+
 it.each([
   NaN,
   Infinity,

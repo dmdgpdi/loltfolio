@@ -49,6 +49,29 @@ it("미제공·판별 불가만 있으면 평균 0을 만들지 않는다", () =
   );
 });
 
+it("빈 입력은 표본 없는 계산 불가이며 실제 0 한 건은 유효한 표본이다", () => {
+  const empty = averageAnalysisValues([]);
+  const zero = averageAnalysisValues([{ status: "AVAILABLE", value: 0 }]);
+
+  expect(empty).toEqual(
+    Result.succeed({
+      status: "UNAVAILABLE",
+      sampleCount: 0,
+      notProvidedCount: 0,
+      unknownCount: 0,
+    }),
+  );
+  expect(zero).toEqual(
+    Result.succeed({
+      status: "AVAILABLE",
+      sampleCount: 1,
+      notProvidedCount: 0,
+      unknownCount: 0,
+      value: 0,
+    }),
+  );
+});
+
 it.each([
   NaN,
   Infinity,
