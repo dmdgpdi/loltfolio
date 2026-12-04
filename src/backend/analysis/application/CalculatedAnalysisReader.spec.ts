@@ -160,10 +160,17 @@ it("읽기 오류를 부재로 숨기지 않는다", async () => {
   expect(result).toEqual(Result.fail(error));
 });
 
-it("도메인 입력 오류는 계산 실패로 원인을 보존한다", async () => {
+it.each([
+  { title: "기본 시야", group: "vision", field: "wardsPlaced" },
+  { title: "전투 수적 열세 처치", group: "combat", field: "outnumberedKills" },
+  { title: "지원 아군 회복", group: "support", field: "totalHealsOnTeammates" },
+] as const)("$title 입력 오류는 전체 조회의 계산 실패로 원인을 보존한다", async ({
+  group,
+  field,
+}) => {
   // Arrange
   const stats = structuredClone(emptyPlayerMatchStats());
-  Reflect.set(stats.vision, "wardsPlaced", { status: "AVAILABLE", value: -1 });
+  Reflect.set(stats[group], field, { status: "AVAILABLE", value: -1 });
   const match = new PlayerMatch(createPlayerMatchData({ stats }));
   const reader = new CalculatedAnalysisReader({
     findLatest: async () =>
