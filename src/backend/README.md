@@ -14,6 +14,8 @@
 
 [Player](player/domain/Player.ts)는 계정의 PUUID와 Riot ID를 보유합니다. [RiotId](player/domain/RiotId.VO.ts)는 이름과 태그라인으로 구성된 값 객체입니다. 두 값 모두 비어 있거나 공백뿐일 수 없으며, 두 값이 모두 같을 때 같은 Riot ID로 판단합니다. 계정 검색은 이 Riot ID를 받아 Riot에서 PUUID를 확인합니다.
 
+Riot ID는 유효한 이름·태그의 앞뒤 공백을 포함한 원문을 보존하고 대소문자·공백까지 정확하게 비교합니다. 모듈별 계약과 테스트 대응은 [백엔드 계약 검토](../../docs/backend-contract-review.md)를 따릅니다.
+
 ### 경기 수집 `match`
 
 - [PlayerMatch](match/domain/PlayerMatch.ts)는 특정 경기에서 한 플레이어의 기록을 표현합니다. 경기 ID와 PUUID로 해당 기록을 구분합니다.
