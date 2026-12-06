@@ -1,4 +1,5 @@
 allowBuilds:
+  bun: true
   esbuild: true
   sharp: false
   unrs-resolver: false

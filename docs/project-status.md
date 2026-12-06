@@ -35,7 +35,7 @@
 ## 개발 도구
 
 - Codex 프로젝트 설정에 Chrome DevTools MCP 1.15.0을 고정했다. 별도 임시 프로필을 사용하고 MCP 사용 통계·CrUX 조회는 끈다. CLI·app-server 설정 인식과 실제 서버의 도구 33개 조회, 임시 페이지의 탐색·스냅샷·스크린샷·콘솔·네트워크를 확인했다.
-- gstack·pstack과 추가 MCP·스킬은 [도입 검토](development-tools.md)에 비교했으며 설치하지 않았다. 다음 도입 범위는 별도 결정한다.
+- gstack Core는 프로젝트 한정 설치했고 Bun 1.4.4는 pnpm 개발 의존성으로 고정했다. `pnpm run setup:gstack`으로 재현한다. pstack과 추가 MCP·스킬은 [도입 검토](development-tools.md)에 남겼다. Codex 프로젝트 스킬 12개 등록과 기존 Drizzle 스킬 보존을 확인했다.
 
 ## 다음 작업 순서
 

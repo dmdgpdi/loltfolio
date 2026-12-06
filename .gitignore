@@ -46,3 +46,6 @@ next-env.d.ts
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+
+# gstack source/build checkout; reproduce with pnpm run setup:gstack.
+/.claude/skills/gstack/

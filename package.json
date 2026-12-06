@@ -15,7 +15,8 @@
     "db:check": "tsx scripts/db-check.ts",
     "db:generate": "drizzle-kit generate --config=src/backend/drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config=src/backend/drizzle.config.ts",
-    "worker:match-collection": "tsx scripts/match-collection-worker.ts"
+    "worker:match-collection": "tsx scripts/match-collection-worker.ts",
+    "setup:gstack": "bash scripts/setup-gstack.sh"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
@@ -40,6 +41,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "bun": "1.4.4",
     "drizzle-kit": "1.0.0-rc.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
