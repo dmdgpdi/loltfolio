@@ -1,6 +1,6 @@
 # 개발 도구와 스킬 도입 검토
 
-검토일: 2026-12-06. Codex 전용 프로젝트 설정이다. Chrome DevTools MCP와 프로젝트 한정 gstack Core를 설치했다. pstack과 추가 MCP·스킬은 도입 후보로만 검토했다.
+검토일: 2026-12-06. Codex 전용 프로젝트 설정이다. Chrome DevTools MCP와 프로젝트 한정 gstack Core를 설치했다. pstack은 네 가지 프로젝트 스킬로 선별 적용했고, 추가 MCP·스킬은 도입 후보로만 검토했다.
 
 ## Chrome DevTools MCP 사용
 
@@ -40,12 +40,15 @@ Codex app-server의 `skills/list`에서 프로젝트 scope의 gstack 스킬 12�
 
 ## gstack·pstack 비교
 
-### pstack 도입 결정
+### pstack 선별 적용
 
-- 2026-12-06 사용자 합의: 토큰·실행 시간을 고려해 원본과 Codex 이식판 모두 전체 설치를 보류한다. 현재 pstack은 설치하지 않았다.
-- 추후 선별 검토 후보는 `tdd`(회귀 증거), `how`·`why`(코드 경로·변경 이유 조사), `interrogate`(중요한 변경의 추가 검증)로 한정한다. 이 목록은 설치 승인이 아니다.
-- 이번 도입 범위에서 `poteto-mode`, 다중 모델 경쟁, 반복 리뷰·자동화와 원본 PR 운영 절차는 제외한다. 기존 gstack과 13개 역할을 유지한다.
-- 후보를 재구성할 때는 필요한 범위를 좁히고 기존 역할·프로젝트 규칙과 중복을 확인한다. 실제 토큰 사용량을 측정하지 않았으므로 비용이 무제한이라는 전제나 정량 절감 효과는 주장하지 않는다.
+- 2026-12-06 사용자 합의: 전체 pstack과 Codex 플러그인은 설치하지 않고 `tdd`·`how`·`why`·`interrogate` 네 가지를 프로젝트 스킬로 재구성해 적용했다. `.agents/skills/<name>`의 실제 파일을 Git으로 공유하므로 별도 marketplace 등록이나 setup이 필요 없다.
+- 원본의 `allow_implicit_invocation: false`를 유지한다. `$tdd`(회귀 테스트), `$how`(동작 경로), `$why`(기록에 근거한 이유), `$interrogate`(반례 검증)로 명시 호출한다. 새 턴/세션에서 목록을 갱신한다.
+- `how`·`why`는 읽기 전용, `tdd`는 승인된 버그·테스트만 수정, `interrogate`는 제품 코드를 고치지 않고 임시 공간에서 재현한다. 조사는 기본적으로 메인이 한 차례 수행한다. `interrogate`는 독립 검토를 명시 요청할 때만 기존 code_reviewer 한 명을 사용한다.
+- `poteto-mode`, arena·swarm·다중 모델 경쟁·반복 리뷰·자동화·원본 PR 운영 절차는 가져오지 않았다. 추가 에이전트 프로필·훅·계정 설정도 없다. 기존 gstack과 13개 역할, 저장소 검증·PR 규칙을 유지한다.
+- 출처는 pstack-for-codex `8d21ce03235e59f4cd3b7f3c5ea1bec11c16c96a`의 같은 이름 스킬이며 원본 기준은 pstack `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`이다. 한국어로 압축하고 필수 하위 스킬·강제 위임을 제거했다. 각 폴더의 LICENSE에 Lauren Tan과 pstack-for-codex 기여자의 MIT 고지를 보존한다.
+- 검증: 공식 스킬 validator 네 건 통과, Codex app-server에서 repo scope 네 스킬 인식·로드 오류 없음. 독립 임시 예제로 how의 읽기 흐름, why의 커밋 근거, tdd의 수정 전 실패·수정 후 3개 통과, interrogate의 같은 경계 결함 두 번 재현과 제품 코드 미수정을 확인했다. 예제는 실제 제품 전체에 대한 품질 보장이 아니다.
+- 토큰 절감량을 측정하지 않았으므로 정량 효과는 주장하지 않는다. 짧은 지침과 필요한 범위 조사, 명시 호출로 불필요한 자동 실행을 줄이는 구성이다. 앱의 자동 선택 동작이나 실제 제품 변경 전체 품질을 설치만으로 보장하지 않는다.
 
 
 에이전트는 작업 담당 역할이고 스킬은 필요할 때 읽는 실행 절차다. 기존 [13개 역할](agent-workflow.md)에 필요한 절차를 보강하는 후보로 검토했으며, 별도의 팀 운영 체계를 그대로 중첩하지 않는다. 아래 추천은 문서·소스 분석에 따른 판단이며 실제 수행 품질 비교 실험은 하지 않았다.
@@ -56,8 +59,8 @@ Codex app-server의 `skills/list`에서 프로젝트 scope의 gstack 스킬 12�
 | gstack plan-eng-review | 데이터 흐름·실패·테스트를 함께 검토, contract_architect·code_reviewer | 현재 계획 모드와 중복. 공유 섹션·bin 실행·상태 파일을 단독 SKILL.md 복사로 해결할 수 없음 | 설계 검토 절차 후보 |
 | gstack review·qa | 변경 위험 검토와 브라우저 검증, code_reviewer·browser_debugger·qa_verifier | 자체 브라우저 도구·리뷰 실행 체계와 겹침. qa의 제품 수정 책임은 우리 QA 역할과 다름 | 근거 수집 절차만 선별 후보 |
 | gstack ship 계열 | 검증 근거를 PR에 전달, 메인 에이전트 | 기존 PR 준비·템플릿과 중복. 원본 ship 흐름이 프로젝트의 사전 질문을 대체하면 안 됨 | 원본 실행 체계 도입 보류 |
-| pstack tdd | 수정 전 실패·수정 후 통과의 회귀 증거, test_engineer·구현 담당 | 테스트 경로가 저렴하고 명확할 때 사용. 모든 문서·도구 작업에 테스트를 강제하지 않음 | 작은 독립 스킬로 재구성 우선 후보 |
-| pstack interrogate | 반례를 실제 실행으로 확인, code_reviewer·test_engineer | arena·의도 재진술 스킬·다중 모델·worktree 운영 의존. 실행 불가능한 정적 위험까지 누락하지 않도록 근거 종류를 구분해야 함 | 의존성을 제거한 검증 리뷰 후보 |
+| pstack tdd | 수정 전 실패·수정 후 통과의 회귀 증거, test_engineer·구현 담당 | 테스트 경로가 저렴하고 명확할 때 사용. 모든 문서·도구 작업에 테스트를 강제하지 않음 | 선별 재구성 적용 |
+| pstack interrogate | 반례를 실제 실행으로 확인, code_reviewer·test_engineer | arena·의도 재진술 스킬·다중 모델·worktree 운영 의존. 실행 불가능한 정적 위험까지 누락하지 않도록 근거 종류를 구분해야 함 | 의존성을 제거한 검증 리뷰 적용 |
 | pstack poteto-mode | 작업 유형별 절차 선택, 메인 에이전트 | 기존 메인·13개 역할과 중복. Cursor 기능·모델 설정·타 플러그인 명령·자동 PR/병합 경로 포함 | 통째 설치 보류 |
 
 ### Codex 호환성과 운영 경계
@@ -66,7 +69,7 @@ Codex app-server의 `skills/list`에서 프로젝트 scope의 gstack 스킬 12�
 - pstack의 공개 설치 안내는 Cursor와 Claude Code 중심이다. Cursor의 generalPurpose, 모델 패널, Bugbot·자동화 같은 기능을 현재 Codex 호출 계약으로 치환해야 한다. 스킬 하나가 참조하는 다른 스킬·플레이북까지 추적해야 하며 단일 파일 복사만으로 호환된다고 보지 않는다.
 - 원본의 자동 PR 생성·병합 절차보다 저장소의 PR 사전 이해 확인 질문 3~5개, 답변 대기, 지정 템플릿, 자동 병합 금지 규칙을 유지한다. pstack opening-a-pr의 본문 형식과 타 플러그인 deslop 실행은 그대로 가져오지 않는다.
 - 원본의 장시간 자율 실행·반복 절차를 가져오더라도 PR 피드백 자동 개선은 같은 PR에서 최대 3회를 공유한다. 로컬 개발·검증에는 이 제한을 적용하지 않는다. 역할별 파일 수정 경계도 유지한다.
-- 향후 재구성 스킬은 프로젝트 `.agents/skills`에 두고 기존 Drizzle 스킬 연결을 보존한다. 이번에는 원본 Core 스킬을 설치했다. 자체 재구성 스킬·모델 선택·권한·훅은 추가하지 않았다.
+- 프로젝트 `.agents/skills`에는 gstack Core와 선별 재구성한 pstack 네 가지를 제공하고 기존 Drizzle 스킬 연결을 보존한다. 모델 선택·권한·훅은 추가하지 않았다.
 
 ### 출처와 라이선스
 
