@@ -1,0 +1,54 @@
+{
+  "gstack": {
+    "description": "기획·리뷰·QA·PR 준비·문서·보안·디자인 중 상황에 맞는 gstack 스킬을 안내한다. 특정 스킬 없이 gstack을 호출하거나 어떤 스킬이 맞는지 물을 때 사용한다. QA는 의도에 맞게 분류하고 브라우저 조작은 browse로 연결한다.",
+    "shortDescription": "작업 의도에 맞는 gstack 스킬을 찾고 사용 경로를 안내한다."
+  },
+  "gstack-autoplan": {
+    "description": "제품 전략·디자인·엔지니어링·개발 경험 순서로 계획을 자동 검토한다. 기본적으로 검토자 한 명으로 진행하며 대안이 비슷하거나 범위·외부 검토 의견이 갈리는 결정은 한 번의 승인 단계에 모은다. 자동 계획 검토, 모든 관점 검토, 결정 위임을 요청할 때 사용한다.",
+    "shortDescription": "여러 관점의 계획 검토를 연결하고 사용자 결정이 필요한 항목을 모은다."
+  },
+  "gstack-careful": {
+    "description": "rm -rf, DROP TABLE, 강제 푸시, git reset --hard, kubectl delete 등 파괴적 명령 전에 경고하는 안전 절차다. 운영 환경·실시간 문제·공유 환경을 다루거나 주의 모드를 요청할 때 사용한다. 사용자는 각 경고를 개별적으로 무시할 수 있다.",
+    "shortDescription": "파괴적 명령 전에 위험을 확인하는 주의 모드의 절차를 제공한다."
+  },
+  "gstack-freeze": {
+    "description": "세션의 파일 수정 범위를 지정한 디렉터리로 제한하고 범위 밖 Edit·Write·NotebookEdit를 차단하는 절차다. 디버깅 중 무관한 변경을 막거나 특정 폴더만 수정하도록 요청할 때 사용한다.",
+    "shortDescription": "특정 디렉터리에 작업의 파일 수정 범위를 제한하는 절차를 제공한다."
+  },
+  "gstack-unfreeze": {
+    "description": "freeze로 설정한 디렉터리 수정 제한을 해제해 세션을 끝내지 않고 수정 범위를 다시 넓힌다. 수정 잠금 해제나 모든 디렉터리 수정 허용을 요청할 때 사용한다.",
+    "shortDescription": "freeze로 설정한 파일 수정 범위 제한을 해제하는 절차를 제공한다."
+  },
+  "gstack-office-hours": {
+    "description": "아이디어와 사용자 문제를 검토한다. 스타트업 모드는 수요·현재 대안·절실한 대상·가장 작은 시작점·관찰·미래 적합성의 여섯 질문을 사용하고, 개인 프로젝트·학습·오픈소스에는 설계 사고 방식으로 접근한다. 설계 문서를 저장한다. 새로운 제품 아이디어, 만들 가치, 구현 전 개념과 설계 방향을 탐색할 때 먼저 사용하며 plan-ceo-review와 plan-eng-review보다 앞서 실행한다.",
+    "shortDescription": "새 아이디어의 사용자 문제와 가정을 검토하고 설계 문서로 정리한다."
+  },
+  "gstack-plan-ceo-review": {
+    "description": "제품 책임자 관점에서 문제와 전제를 다시 검토하고 더 나은 제품 방향을 찾는다. 범위 확대·선택적 확대·범위 유지·범위 축소의 네 가지 모드가 있다. 더 큰 방향, 전략 검토, 전제 재검토, 적절한 목표 수준을 요청할 때 사용한다.",
+    "shortDescription": "제품 방향과 전제를 검토하고 확대·유지·축소할 범위를 판단한다."
+  },
+  "gstack-plan-eng-review": {
+    "description": "기능을 계획하거나 구현 계획을 검토할 때 구조·데이터 흐름·경계 조건·테스트를 구체화한다. 성능과 실패 처리, 검증 계획을 함께 살핀다. 기술 검토·엔지니어링 계획 검토를 요청할 때 사용한다.",
+    "shortDescription": "구현 전 구조·데이터 흐름·오류·성능·테스트 계획을 검토한다."
+  },
+  "gstack-review": {
+    "description": "로컬 변경·브랜치·PR의 diff를 반영 전에 검토해 CI가 통과해도 실제 환경에서 문제가 되는 버그를 찾는다. PR 리뷰·변경 검토·코드 리뷰·병합 전 검토에 사용하며 병합 전에 먼저 제안한다.",
+    "shortDescription": "CI 통과 후에도 남을 수 있는 코드 변경의 결함과 회귀를 검토한다."
+  },
+  "gstack-qa": {
+    "description": "사이트·API·CLI·작업·워커·웹훅을 실제로 검증하고 확인된 버그를 독립적인 커밋으로 수정한다. 기능이 테스트 준비 상태이거나 동작 확인을 요청하면 먼저 제안한다. 빠른 검토는 치명·높음, 표준은 중간, 전체 검토는 외관 문제까지 포함한다. 계약별 결과 또는 브라우저 상태 점수, 수정 근거와 PR 준비 상태를 보고한다. 보고만 필요하면 qa-only를 사용한다.",
+    "shortDescription": "실제 실행으로 화면·API·작업의 버그를 확인하고 허용된 수정을 검증한다."
+  },
+  "gstack-ship": {
+    "description": "기준 브랜치를 반영하고 테스트·diff 리뷰·VERSION과 CHANGELOG 갱신·푸시·PR 생성을 진행하는 절차다. 작업이 준비됐거나 푸시·PR 생성을 요청하면 직접 푸시하기 전에 이 스킬을 사용한다. 배포는 land-and-deploy를 사용한다.",
+    "shortDescription": "검증과 리뷰 근거를 갖춰 변경을 푸시하고 PR을 준비하는 절차다."
+  },
+  "gstack-upgrade": {
+    "description": "전역 설치와 프로젝트 내 설치를 구분해 gstack을 최신 버전으로 갱신하고 변경 내용을 보여 준다. gstack 업그레이드·도구 업데이트·최신 버전 설치를 요청할 때 사용한다.",
+    "shortDescription": "gstack 설치 범위를 확인해 버전을 갱신하고 변경 내용을 안내한다."
+  },
+  "pnpm-drizzle-kit-drizzle": {
+    "description": "Drizzle ORM 스키마·쿼리, drizzle-kit 마이그레이션과 관련 도구를 다룬다. drizzle-orm을 가져오는 파일이나 drizzle.config.ts를 읽거나 수정하기 전, 마이그레이션 생성·DB 스키마 적용(push)·기존 DB 조사(pull)·drizzle-kit 질문과 missing_hints 처리·출력 모드 선택·JSON 응답 및 오류 해석 전에 읽는다. CLI·SDK·MCP 모두에 적용한다. 여러 브랜치의 마이그레이션이 합쳐지거나 폴더가 깨진 경우, 브랜치 충돌이나 drizzle-kit up 요청에도 사용한다. 세션당 한 번 설치된 drizzle-kit과 스킬의 최신 상태를 확인한다.",
+    "shortDescription": "Drizzle 스키마·쿼리·마이그레이션 작업의 버전별 절차를 안내한다."
+  }
+}
