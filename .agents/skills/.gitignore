@@ -1,1 +1,5 @@
 pnpm-*
+
+# Local gstack checkout and generated Codex skill links.
+/gstack/
+/gstack-*
