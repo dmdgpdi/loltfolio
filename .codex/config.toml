@@ -50,3 +50,9 @@ config_file = "agents/test_engineer.toml"
 [agents.ux_ui_designer]
 description = "화면·정보 구조·상호작용 설계가 필요할 때 상태별 시안과 접근성 기준을 제안한다."
 config_file = "agents/ux_ui_designer.toml"
+
+# Project-scoped browser tooling; update the version after checking its tools and flags.
+[mcp_servers.chrome-devtools]
+command = "npx"
+args = ["-y", "chrome-devtools-mcp@1.15.0", "--isolated", "--no-usage-statistics", "--no-performance-crux"]
+startup_timeout_sec = 30
