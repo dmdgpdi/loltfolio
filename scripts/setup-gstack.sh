@@ -32,3 +32,5 @@ cd "$gstack_dir"
 # 프로젝트 Bun을 사용하고 전역 Bun·선택적 coreutils 설치는 하지 않는다.
 # .claude/skills 아래의 원본에서 Codex만 선택하면 .agents/skills에 런타임과 스킬을 생성한다.
 GSTACK_INSTALL_BUN=0 GSTACK_SKIP_COREUTILS=1 ./setup --host codex --pack core --no-team
+
+node "$project_root/scripts/localize-skill-descriptions.mjs"

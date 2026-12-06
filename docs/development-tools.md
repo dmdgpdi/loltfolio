@@ -20,6 +20,12 @@ API 키는 필요 없다. 인증이 필요한 페이지는 별도 프로필 안�
 
 공식 근거: [설정 옵션](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/dff6128a7aca57ad2b8655285adeacd00a1b4d5f/docs/configuration.md), [사용법·스킬 목록](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/dff6128a7aca57ad2b8655285adeacd00a1b4d5f/README.md). 검토한 서버 소스 커밋은 `dff6128a7aca57ad2b8655285adeacd00a1b4d5f`, 배포 패키지는 `1.15.0`이다. 서로 다른 식별자이며 실제 도구 검증은 npm 배포본을 대상으로 한다.
 
+## 스킬 설명 언어
+
+프로젝트 스킬의 `description`과 목록용 `short_description`은 한국어로 제공한다. 이름·호출명·본문·호출 정책은 유지한다. gstack 12개와 Drizzle의 번역은 `scripts/skill-descriptions.ko.json`에서 관리하고 pstack 네 스킬은 원래 한국어 설명을 사용한다.
+
+`pnpm install`의 postinstall과 `pnpm run setup:gstack` 마지막 단계에서 번역을 적용한다. 설치하지 않은 스킬은 건너뛴다. 별도 갱신으로 설명이 초기화되면 `pnpm run skills:localize` 후 새 턴/세션에서 목록을 확인한다. 개인 전역 스킬과 내장·연결 플러그인의 설명은 이 저장소에서 수정하지 않는다.
+
 ## 프로젝트 gstack과 Bun
 
 `package.json`의 개발 의존성으로 Bun `1.4.4`를 고정하고 pnpm lockfile로 공유한다. 패키지 매니저는 계속 `pnpm@12.14.0`이다. Bun npm 패키지는 바이너리 준비에 postinstall이 필요하므로 기존 `pnpm-workspace.yaml`의 `allowBuilds`에서 bun만 허용했다. `pnpm exec bun --version`으로 확인한다. 전역 Bun 없이 CLI 스킬을 실행하려면 저장소에서 `pnpm exec codex`로 시작해 프로젝트 Bun 경로를 전달한다. 앱에서 직접 실행하는 셸은 같은 PATH가 자동 전달되는지 별도 확인이 필요하다.

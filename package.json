@@ -16,7 +16,9 @@
     "db:generate": "drizzle-kit generate --config=src/backend/drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config=src/backend/drizzle.config.ts",
     "worker:match-collection": "tsx scripts/match-collection-worker.ts",
-    "setup:gstack": "bash scripts/setup-gstack.sh"
+    "setup:gstack": "bash scripts/setup-gstack.sh",
+    "skills:localize": "node scripts/localize-skill-descriptions.mjs",
+    "postinstall": "node scripts/localize-skill-descriptions.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
