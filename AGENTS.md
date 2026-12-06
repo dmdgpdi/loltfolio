@@ -64,6 +64,8 @@
 
 ### 문서 목록
 
+- [개발 도구와 스킬 도입 검토](docs/development-tools.md): Chrome DevTools MCP 설정·검증과 gstack·pstack 도입 후보.
+
 - [하위 에이전트 운영](docs/agent-workflow.md): 13개 역할의 호출 조건·수정 경계·개발과 PR 리뷰 절차.
 
 - [백엔드 계약과 회귀 테스트 검토](docs/backend-contract-review.md): 모듈별 계약·테스트 대응, 보강 결과와 별도 결정할 결함 후보.
