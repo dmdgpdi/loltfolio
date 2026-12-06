@@ -40,7 +40,7 @@ API 키는 필요 없다. 인증이 필요한 페이지는 별도 프로필 안�
 
 기본 Core 10개는 `office-hours`, `autoplan`, `plan-ceo-review`, `plan-eng-review`, `review`, `qa`, `gstack-ship`, `careful`, `freeze`, `unfreeze`이며 안내 `gstack`과 `gstack-upgrade`가 함께 인식된다. 예: `$office-hours 분석 결과 화면을 만들기 전에 사용자 문제와 가정을 검토해 줘`. 실제 호출명은 폴더명 대신 Codex의 스킬 이름을 사용한다. 다음 턴/새 세션에서 갱신된 목록을 사용한다.
 
-원본 스킬을 설치했어도 PR 사전 이해 확인·템플릿·PR 개선 3회·자동 병합 금지·역할별 수정 경계는 계속 적용한다. ship이나 upgrade 설치 자체는 PR 생성·병합·업데이트 실행 허가가 아니다. 버전 갱신은 원본 커밋과 설치 스크립트를 함께 검토해 변경한다. 제거할 때는 생성 링크와 런타임, 원본 폴더를 확인 후 제거하고 새 세션에서 목록을 다시 확인한다. 사용자 홈의 공유 캐시는 자동 삭제하지 않는다.
+원본 스킬을 설치했어도 PR 사전 이해 확인·자유 형식 본문·PR 개선 3회·자동 병합 금지·역할별 수정 경계는 계속 적용한다. ship이나 upgrade 설치 자체는 PR 생성·병합·업데이트 실행 허가가 아니다. 버전 갱신은 원본 커밋과 설치 스크립트를 함께 검토해 변경한다. 제거할 때는 생성 링크와 런타임, 원본 폴더를 확인 후 제거하고 새 세션에서 목록을 다시 확인한다. 사용자 홈의 공유 캐시는 자동 삭제하지 않는다.
 
 Codex app-server의 `skills/list`에서 프로젝트 scope의 gstack 스킬 12개와 기존 Drizzle 스킬을 확인했고 fixture alpha/beta는 노출되지 않았다. 공식 setup 완료와 등록은 확인했으며 실제 모델이 각 워크플로를 수행하는 품질은 별도다.
 
@@ -64,7 +64,7 @@ Codex app-server의 `skills/list`에서 프로젝트 scope의 gstack 스킬 12�
 | gstack office-hours | 사용자 문제·가정을 먼저 확인하는 기획 질문, product_planner | 자체 상태·공통 preamble·실행 도구 의존. 질문을 모든 작은 작업에 강제하지 않기 | 기획이 구체화될 때 선별 재구성 후보 |
 | gstack plan-eng-review | 데이터 흐름·실패·테스트를 함께 검토, contract_architect·code_reviewer | 현재 계획 모드와 중복. 공유 섹션·bin 실행·상태 파일을 단독 SKILL.md 복사로 해결할 수 없음 | 설계 검토 절차 후보 |
 | gstack review·qa | 변경 위험 검토와 브라우저 검증, code_reviewer·browser_debugger·qa_verifier | 자체 브라우저 도구·리뷰 실행 체계와 겹침. qa의 제품 수정 책임은 우리 QA 역할과 다름 | 근거 수집 절차만 선별 후보 |
-| gstack ship 계열 | 검증 근거를 PR에 전달, 메인 에이전트 | 기존 PR 준비·템플릿과 중복. 원본 ship 흐름이 프로젝트의 사전 질문을 대체하면 안 됨 | 원본 실행 체계 도입 보류 |
+| gstack ship 계열 | 검증 근거를 PR에 전달, 메인 에이전트 | 기존 PR 준비 절차와 중복. 원본 ship 흐름이 프로젝트의 사전 질문을 대체하면 안 됨 | 원본 실행 체계 도입 보류 |
 | pstack tdd | 수정 전 실패·수정 후 통과의 회귀 증거, test_engineer·구현 담당 | 테스트 경로가 저렴하고 명확할 때 사용. 모든 문서·도구 작업에 테스트를 강제하지 않음 | 선별 재구성 적용 |
 | pstack interrogate | 반례를 실제 실행으로 확인, code_reviewer·test_engineer | arena·의도 재진술 스킬·다중 모델·worktree 운영 의존. 실행 불가능한 정적 위험까지 누락하지 않도록 근거 종류를 구분해야 함 | 의존성을 제거한 검증 리뷰 적용 |
 | pstack poteto-mode | 작업 유형별 절차 선택, 메인 에이전트 | 기존 메인·13개 역할과 중복. Cursor 기능·모델 설정·타 플러그인 명령·자동 PR/병합 경로 포함 | 통째 설치 보류 |
@@ -73,7 +73,7 @@ Codex app-server의 `skills/list`에서 프로젝트 scope의 gstack 스킬 12�
 
 - gstack은 공식 Codex 호스트 설치를 제공하지만, 자체 도구 빌드와 호스트별 생성 파일이 포함된다. 검토한 호스트 문서에서 Codex 훅의 강제 집행은 0.170+를 전제로 한다. 현재 로컬 CLI는 0.146.0이므로 전체 지원이라는 문구만 보고 훅 동작을 보장하지 않는다. 현재는 공식 프로젝트 setup을 실행했고 Bun은 프로젝트 devDependency로 관리한다.
 - pstack의 공개 설치 안내는 Cursor와 Claude Code 중심이다. Cursor의 generalPurpose, 모델 패널, Bugbot·자동화 같은 기능을 현재 Codex 호출 계약으로 치환해야 한다. 스킬 하나가 참조하는 다른 스킬·플레이북까지 추적해야 하며 단일 파일 복사만으로 호환된다고 보지 않는다.
-- 원본의 자동 PR 생성·병합 절차보다 저장소의 PR 사전 이해 확인 질문 3~5개, 답변 대기, 지정 템플릿, 자동 병합 금지 규칙을 유지한다. pstack opening-a-pr의 본문 형식과 타 플러그인 deslop 실행은 그대로 가져오지 않는다.
+- 원본의 자동 PR 생성·병합 절차보다 저장소의 PR 사전 이해 확인 질문 3~5개, 답변 대기, 자유 형식 본문, 자동 병합 금지 규칙을 유지한다. pstack opening-a-pr의 본문 형식과 타 플러그인 deslop 실행은 그대로 가져오지 않는다.
 - 원본의 장시간 자율 실행·반복 절차를 가져오더라도 PR 피드백 자동 개선은 같은 PR에서 최대 3회를 공유한다. 로컬 개발·검증에는 이 제한을 적용하지 않는다. 역할별 파일 수정 경계도 유지한다.
 - 프로젝트 `.agents/skills`에는 gstack Core와 선별 재구성한 pstack 네 가지를 제공하고 기존 Drizzle 스킬 연결을 보존한다. 모델 선택·권한·훅은 추가하지 않았다.
 
